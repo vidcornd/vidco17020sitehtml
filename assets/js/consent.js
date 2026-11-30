@@ -132,6 +132,7 @@
         '<section class="cc-banner" role="region" aria-label="Çerez bildirimi">' +
           '<p><strong>Çerezleri yalnızca izninizle kullanıyoruz.</strong> Sitenin çalışması için gerekli olanlar dışında, ' +
           'ziyaret istatistikleri (analitik) ve reklam ölçümü (pazarlama) için kullanılan çerezler siz izin verirseniz çalışır. ' +
+          'Bu çerezlere izin verdiğinizde verileriniz yurt dışındaki hizmet sağlayıcılara aktarılır. ' +
           'Ayrıntılar <a href="' + POLICY + '">Çerez Politikası</a>\'nda.</p>' +
           '<div class="cc-actions">' +
             '<button class="btn btn-sm cc-btn" type="button" data-cc="reject">Tümünü Reddet</button>' +
@@ -174,8 +175,8 @@
               'Ayrıntılar <a href="' + POLICY + '">Çerez Politikası</a>\'nda.</p>' +
             '<div class="cc-rows">' +
               row('n', 'Zorunlu', 'Sitenin çalışması, çerez tercihinizin hatırlanması ve demo formunun kötüye kullanıma karşı korunması (Cloudflare Turnstile) için gereklidir. Kapatılamaz.', true) +
-              row('a', 'Analitik', 'Yandex Metrica ile sayfaların nasıl kullanıldığını ölçeriz. Oturum kaydı ve tıklama haritası da içerir; form alanlarına yazdıklarınız kaydedilmez. Veriler Rusya\'daki sunuculara aktarılır.') +
-              row('m', 'Pazarlama', 'Google Ads reklamlarımızın hangi ziyaret ve taleplere dönüştüğünü ölçmemizi ve sitemizi ziyaret edenlere Google ağında reklam göstermemizi (yeniden pazarlama) sağlar. Veriler ABD\'deki sunuculara aktarılır.') +
+              row('a', 'Analitik', 'Yandex Metrica ile sayfaların nasıl kullanıldığını ölçeriz. Oturum kaydı ve tıklama haritası da içerir; form alanlarına yazdıklarınız kaydedilmez. Hizmet sağlayıcı yurt dışında olduğundan veriler yurt dışına aktarılır.') +
+              row('m', 'Pazarlama', 'Google Ads reklamlarımızın hangi ziyaret ve taleplere dönüştüğünü ölçmemizi ve sitemizi ziyaret edenlere Google ağında reklam göstermemizi (yeniden pazarlama) sağlar. Hizmet sağlayıcı yurt dışında olduğundan veriler yurt dışına aktarılır.') +
             '</div>' +
             '<div class="cc-actions">' +
               '<button class="btn btn-sm cc-btn" type="button" data-cc="reject">Tümünü Reddet</button>' +
