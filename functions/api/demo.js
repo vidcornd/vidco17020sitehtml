@@ -6,6 +6,12 @@
 //   MAIL_TO           (optional)          recipients, comma separated, default info@vidco.com.tr
 //   TURNSTILE_SECRET  (secret, optional)  enables Cloudflare Turnstile verification
 //   REPLY_TO          (optional)          reply address on the visitor confirmation, default info@vidco.com.tr
+//
+// Cloudflare Pages > Settings > Bindings (optional):
+//   LEADS             Analytics Engine dataset (e.g. vidco17020_leads). When bound, every delivered
+//                     request is counted by channel and campaign, with no personal data:
+//                     SELECT blob1 AS kanal, blob2 AS kampanya, SUM(_sample_interval) AS talep
+//                     FROM vidco17020_leads WHERE timestamp > NOW() - INTERVAL '30' DAY GROUP BY kanal, kampanya
 
 const MANDRILL_URL = 'https://mandrillapp.com/api/1.0/messages/send';
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -58,6 +64,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
   if (!env.MANDRILL_KEY) return json({ ok: false, error: 'not_configured' }, 500);
 
+  const source = sourceOf(data.src);
   const when = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Istanbul' }).format(new Date());
   const text = [
     'Vidco 17020 - Yeni demo talebi',
@@ -67,10 +74,11 @@ export async function onRequestPost({ request, env, waitUntil }) {
     `E-posta: ${f.email}`,
     `Telefon: ${f.phone}`,
     `Not: ${f.note || '-'}`,
+    `Kaynak: ${source.label}`,
     '',
     `Aydınlatma metni okundu: Evet · ${when} · 17020muayene.vidco.com.tr`,
   ].join('\n');
-  const html = emailHtml(f, when);
+  const html = emailHtml(f, when, source);
 
   const to = (env.MAIL_TO || 'info@vidco.com.tr')
     .split(',')
@@ -118,6 +126,13 @@ export async function onRequestPost({ request, env, waitUntil }) {
     return json({ ok: false, error: 'mail_failed', detail }, 502);
   }
 
+  // Count delivered requests per channel; a missing binding or a write error never blocks the visitor
+  try {
+    if (env.LEADS) env.LEADS.writeDataPoint({ indexes: ['demo'], blobs: [source.channel, source.campaign, source.detail], doubles: [1] });
+  } catch (err) {
+    console.log('lead count', String(err));
+  }
+
   // Confirmation to the visitor; the team already has the request, so a failure here is only logged
   const confirm = fetch(MANDRILL_URL, {
     method: 'POST',
@@ -147,8 +162,32 @@ export async function onRequestPost({ request, env, waitUntil }) {
   return json({ ok: true });
 }
 
+// Lead channel from the UTM tags and referrer host the page sends (see leadSource in site.js).
+// Only channel, campaign and keyword labels are kept; no click IDs, no full URLs.
+function sourceOf(src) {
+  const s = src && typeof src === 'object' ? src : {};
+  const clean = (v) => String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 100);
+  const utm = { source: clean(s.utm_source), medium: clean(s.utm_medium), campaign: clean(s.utm_campaign), term: clean(s.utm_term), content: clean(s.utm_content) };
+  const ref = clean(s.ref).toLowerCase().replace(/^www\./, '');
+
+  let channel;
+  if (s.ads === 'google' || (/google/i.test(utm.source) && /cpc|ppc|paid|ads/i.test(utm.medium))) channel = 'Google Ads';
+  else if (utm.source) channel = utm.medium ? `${utm.source} / ${utm.medium}` : utm.source;
+  else if (/(^|\.)(google|bing|yandex|duckduckgo|yahoo)\./.test(ref)) channel = `Organik arama (${ref})`;
+  else if (/(^|\.)(linkedin|instagram|facebook|youtube|x|twitter)\.com$|^t\.co$|^lnkd\.in$/.test(ref)) channel = `Sosyal medya (${ref})`;
+  else if (ref) channel = `Yönlendiren site (${ref})`;
+  else channel = 'Doğrudan';
+
+  const detail = [
+    utm.campaign && `kampanya: ${utm.campaign}`,
+    utm.term && `anahtar kelime: ${utm.term}`,
+    utm.content && `içerik: ${utm.content}`,
+  ].filter(Boolean).join(' · ');
+  return { channel, campaign: utm.campaign, detail, label: detail ? `${channel} · ${detail}` : channel };
+}
+
 // Table-based, inline-styled markup so it renders the same in Outlook, Gmail and mobile clients
-function emailHtml(f, when) {
+function emailHtml(f, when, source) {
   const tel = f.phone.replace(/[^\d+]/g, '');
   const row = (label, value, last) =>
     `<tr><td style="padding:14px 0;${last ? '' : 'border-bottom:1px solid #eeeaee;'}width:120px;vertical-align:top;font-size:13px;color:#8a8f9c;">${label}</td>` +
@@ -180,7 +219,8 @@ function emailHtml(f, when) {
             ${row('Firma', esc(f.company))}
             ${row('E-posta', link('mailto:' + esc(f.email), esc(f.email)))}
             ${row('Telefon', link('tel:' + esc(tel), esc(f.phone)))}
-            ${row('Not', f.note ? esc(f.note).replace(/\n/g, '<br>') : '<span style="color:#8a8f9c;">-</span>', true)}
+            ${row('Not', f.note ? esc(f.note).replace(/\n/g, '<br>') : '<span style="color:#8a8f9c;">-</span>')}
+            ${row('Kaynak', esc(source.label), true)}
           </table>
         </td></tr>
         <tr><td style="padding:20px 32px 30px;">

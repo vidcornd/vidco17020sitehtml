@@ -102,6 +102,23 @@
     document.head.appendChild(ts);
   }
 
+  // Where the visitor came from, read from the current URL and referrer at submit time. Nothing is
+  // stored on the device and nothing goes to a third party, so this works without cookie consent and
+  // lets the team count leads per campaign. Ad click IDs are only flagged, never sent.
+  function leadSource() {
+    var q = new URLSearchParams(location.search);
+    var s = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'].forEach(function (k) {
+      if (q.get(k)) s[k] = q.get(k).slice(0, 100);
+    });
+    if (q.has('gclid') || q.has('gbraid') || q.has('wbraid')) s.ads = 'google';
+    try {
+      var ref = document.referrer ? new URL(document.referrer).hostname : '';
+      if (ref && ref !== location.hostname) s.ref = ref;
+    } catch (err) { /* malformed referrer */ }
+    return s;
+  }
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var ok = true;
@@ -115,6 +132,7 @@
     submit.disabled = true;
 
     var data = Object.fromEntries(new FormData(form));
+    data.src = leadSource();
     fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (res) {
