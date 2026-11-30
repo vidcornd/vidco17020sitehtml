@@ -110,7 +110,7 @@
       (f.type === 'checkbox' ? f.closest('.check') : f).classList.toggle('invalid', bad);
       if (bad) ok = false;
     });
-    if (!ok) { fail('Lütfen yıldızlı alanları doldurun ve aydınlatma metnini onaylayın.'); return; }
+    if (!ok) { fail('Lütfen yıldızlı alanları doldurun ve aydınlatma metnini okuduğunuzu işaretleyin.'); return; }
     errorBox.hidden = true;
     submit.disabled = true;
 

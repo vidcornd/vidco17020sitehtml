@@ -17,29 +17,12 @@
   <meta name="twitter:title" content="VIDCO 17020 - Muayene ve Periyodik Kontrol Sistemi">
   <meta name="twitter:description" content="Türkiye'nin muayene ve periyodik kontrol kuruluşları Vidco 17020 deneyimini kendi sözleriyle anlatıyor.">
   <link rel="icon" href="assets/img/favicon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/site.css">
-
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-MTF3KW9V');</script>
-  <!-- Yandex.Metrika -->
-  <script>(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-  m[i].l=1*new Date();
-  for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-  (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-  ym(101089811, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true});</script>
+  <!-- Çerez izni: GTM ve Yandex Metrica yalnızca ziyaretçi izin verirse yüklenir (assets/js/consent.js) -->
+  <script src="assets/js/consent.js"></script>
 </head>
 <body>
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MTF3KW9V" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <noscript><img src="https://mc.yandex.ru/watch/101089811" style="position:absolute;left:-9999px" alt=""></noscript>
-
   <header class="site-header" id="top">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="Vidco 17020 ana sayfa">
@@ -490,8 +473,14 @@
       </div>
     </div>
     <div class="wrap footer-bottom">
-      <span>© <span id="year">2026</span> Vidco Yazılım Araştırma Geliştirme T.A.Ş.</span>
-      <a href="https://vidco.com.tr/">vidco.com.tr</a>
+      <span>© <span id="year">2026</span> Vidco Yazılım Araştırma Geliştirme T.A.Ş.
+        <small class="footer-company">MERSİS No: 0925 0475 4530 0015 · Ticaret Sicil No: 931480</small></span>
+      <nav class="footer-legal" aria-label="Yasal">
+        <a href="https://vidco.com.tr/kvkk-aydinlatma-metni" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a>
+        <a href="/cerez-politikasi">Çerez Politikası</a>
+        <button type="button" data-cc-open>Çerez Tercihleri</button>
+        <a href="https://vidco.com.tr/bilgi-toplumu-hizmetleri" target="_blank" rel="noopener">Bilgi Toplumu Hizmetleri</a>
+      </nav>
     </div>
   </footer>
 
@@ -525,34 +514,34 @@
       <div class="demo-step" data-step="form" hidden>
         <button class="demo-back" type="button" data-goto="choose"><span aria-hidden="true">←</span> Geri</button>
         <h2>Demo talep formu</h2>
-        <form class="demo-form" action="/api/demo" method="POST" novalidate>
+        <form class="demo-form ym-hide-content" action="/api/demo" method="POST" novalidate>
           <input type="hidden" name="t">
           <div class="hp" aria-hidden="true"><label>Web sitesi <input name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="field">
             <label for="f-name">Ad Soyad <span>*</span></label>
-            <input id="f-name" name="name" type="text" autocomplete="name" required>
+            <input id="f-name" class="ym-disable-keys" name="name" type="text" autocomplete="name" required>
           </div>
           <div class="field">
             <label for="f-company">Firma <span>*</span></label>
-            <input id="f-company" name="company" type="text" autocomplete="organization" required>
+            <input id="f-company" class="ym-disable-keys" name="company" type="text" autocomplete="organization" required>
           </div>
           <div class="field-row">
             <div class="field">
               <label for="f-email">E-posta <span>*</span></label>
-              <input id="f-email" name="email" type="email" autocomplete="email" required>
+              <input id="f-email" class="ym-disable-keys" name="email" type="email" autocomplete="email" required>
             </div>
             <div class="field">
               <label for="f-phone">Telefon <span>*</span></label>
-              <input id="f-phone" name="phone" type="tel" autocomplete="tel" required>
+              <input id="f-phone" class="ym-disable-keys" name="phone" type="tel" autocomplete="tel" required>
             </div>
           </div>
           <div class="field">
             <label for="f-note">Eklemek istedikleriniz</label>
-            <textarea id="f-note" name="note" rows="3" placeholder="Örn. saha personeli sayısı, kullandığınız mevcut yazılım"></textarea>
+            <textarea id="f-note" class="ym-disable-keys" name="note" rows="3" placeholder="Örn. saha personeli sayısı, kullandığınız mevcut yazılım"></textarea>
           </div>
           <label class="check">
             <input type="checkbox" name="kvkk" required>
-            <span><a href="https://vidco.com.tr/kvkk-aydinlatma-metni" target="_blank" rel="noopener">Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</span>
+            <span>Bilgilerimin demo talebimi yanıtlamak için işleneceğine dair <a href="https://vidco.com.tr/kvkk-aydinlatma-metni" target="_blank" rel="noopener">Kişisel Verilerin İşlenmesine İlişkin Aydınlatma Metni</a>'ni okudum.</span>
           </label>
           <div class="captcha" data-sitekey="0x4AAAAAAF2OKdXhLbLA46ek"></div>
           <p class="form-error" role="alert" hidden></p>

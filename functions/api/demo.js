@@ -68,7 +68,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     `Telefon: ${f.phone}`,
     `Not: ${f.note || '-'}`,
     '',
-    `KVKK onayı: Evet · ${when} · 17020muayene.vidco.com.tr`,
+    `Aydınlatma metni okundu: Evet · ${when} · 17020muayene.vidco.com.tr`,
   ].join('\n');
   const html = emailHtml(f, when);
 
@@ -191,7 +191,7 @@ function emailHtml(f, when) {
       </table>
     </td></tr>
     <tr><td style="padding:18px 4px 0;font-size:12px;line-height:1.6;color:#8a8f9c;">
-      ${when} · KVKK aydınlatma metni onaylandı<br>
+      ${when} · KVKK aydınlatma metni okundu<br>
       Bu e-posta 17020muayene.vidco.com.tr demo formundan otomatik gönderildi. Bu e-postayı yanıtladığınızda yanıtınız doğrudan talep sahibine gider.
     </td></tr>
   </table>
