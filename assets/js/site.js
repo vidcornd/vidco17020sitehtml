@@ -53,7 +53,7 @@
   var track = function (event) { (window.dataLayer = window.dataLayer || []).push({ event: event }); };
   var show = function (step) {
     demo.querySelectorAll('.demo-step').forEach(function (el) { el.hidden = el.dataset.step !== step; });
-    if (step === 'form') loadCaptcha();
+    if (step === 'form') { loadCaptcha(); offerAds(); }
     var first = demo.querySelector('[data-step="' + step + '"] input:not([type=hidden]), [data-step="' + step + '"] .demo-option');
     if (first) first.focus();
   };
@@ -80,6 +80,14 @@
   var WA = '<a href="https://wa.me/905325661114" target="_blank" rel="noopener">WhatsApp</a>';
   var fail = function (html) { errorBox.innerHTML = html; errorBox.hidden = false; };
   form.elements.t.value = Date.now();
+
+  // Visitors who skipped the cookie banner get one more, optional chance to allow ad measurement
+  // at the moment that matters. The box is unticked and only shown while marketing consent is missing.
+  var adsBox = form.querySelector('.check-optional');
+  function offerAds() {
+    var c = window.vidcoConsent && window.vidcoConsent.get();
+    adsBox.hidden = !window.vidcoConsent || !!(c && c.m);
+  }
 
   // Turnstile is switched on by filling data-sitekey in the markup. It loads when the form
   // step opens and stays invisible unless Cloudflare wants the visitor to interact.
@@ -132,11 +140,15 @@
     submit.disabled = true;
 
     var data = Object.fromEntries(new FormData(form));
+    var grantAds = !adsBox.hidden && form.elements.ads.checked;
+    delete data.ads;
     data.src = leadSource();
     fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (res) {
         if (res.ok) {
+          // Consent first: GTM then loads and picks up the conversion event queued right after it
+          if (grantAds) window.vidcoConsent.grantMarketing();
           track('demo_form_submit');
           form.reset();
           form.elements.t.value = Date.now();

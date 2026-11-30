@@ -112,9 +112,20 @@
   var POLICY = '/cerez-politikasi';
   var banner, prefs;
 
-  function save(a, m) {
+  // Kaç kişinin bildirimi gördüğünü ve neyi seçtiğini, kimseyi tanımlamadan yalnızca toplam olarak sayar
+  // (functions/api/consent.js). Çerez ya da kimlik yok, üçüncü tarafa gitmez; bu yüzden izinden önce de çalışır.
+  function count(action, where, c) {
+    try {
+      navigator.sendBeacon('/api/consent', JSON.stringify({
+        e: action, w: where, s: c ? 'a' + (c.a ? 1 : 0) + 'm' + (c.m ? 1 : 0) : ''
+      }));
+    } catch (e) { /* sayım kritik değil */ }
+  }
+
+  function save(a, m, action, where) {
     var before = current;
     current = write(a, m);
+    count(action, where, current);
     hideBanner();
     if (prefs && prefs.open) prefs.close();
     // Daha önce verilen bir izin geri alındıysa yüklenmiş betikler durdurulamaz: temizleyip sayfayı yenileriz
@@ -142,6 +153,7 @@
         '</section>'
       );
       document.body.appendChild(banner);
+      count('shown', 'banner');
     }
     banner.hidden = false;
     document.documentElement.classList.add('cc-shown');
@@ -201,15 +213,21 @@
     var b = e.target.closest('[data-cc]');
     if (!b) return;
     var act = b.dataset.cc;
-    if (act === 'accept') save(true, true);
-    else if (act === 'reject') save(false, false);
+    var where = b.closest('.cc-prefs') ? 'prefs' : 'banner';
+    if (act === 'accept') save(true, true, act, where);
+    else if (act === 'reject') save(false, false, act, where);
     else if (act === 'prefs') openPrefs();
     else if (act === 'close') prefs.close();
-    else if (act === 'save') { var f = prefs.querySelector('form'); save(f.elements.a.checked, f.elements.m.checked); }
+    else if (act === 'save') { var f = prefs.querySelector('form'); save(f.elements.a.checked, f.elements.m.checked, act, where); }
   });
 
   function init() { if (!current) showBanner(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
-  window.vidcoConsent = { open: openPrefs, get: function () { return current; } };
+  window.vidcoConsent = {
+    open: openPrefs,
+    get: function () { return current; },
+    // Demo formundaki isteğe bağlı kutu: yalnızca pazarlama iznini ekler, analitik tercihi olduğu gibi kalır
+    grantMarketing: function () { save(!!(current && current.a), true, 'form', 'form'); }
+  };
 })();

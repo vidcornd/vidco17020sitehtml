@@ -573,6 +573,7 @@ a.vertical:hover { border-color: var(--orange); background: rgba(255,255,255,.07
 .field input:focus, .field textarea:focus { outline: none; border-color: var(--plum); }
 .field input.invalid, .check.invalid span { border-color: #d64545; color: #b23434; }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.5; cursor: pointer; }
+.check-optional { font-size: 13px; color: var(--muted); }
 .check input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--plum); flex: none; }
 .form-error { font-size: 14px; color: #b23434; }
 .form-error a { color: inherit; text-decoration: underline; }

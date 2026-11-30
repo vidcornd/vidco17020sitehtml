@@ -11,7 +11,7 @@
 //   LEADS             Analytics Engine dataset (e.g. vidco17020_leads). When bound, every delivered
 //                     request is counted by channel and campaign, with no personal data:
 //                     SELECT blob1 AS kanal, blob2 AS kampanya, SUM(_sample_interval) AS talep
-//                     FROM vidco17020_leads WHERE timestamp > NOW() - INTERVAL '30' DAY GROUP BY kanal, kampanya
+//                     FROM vidco17020_leads WHERE index1 = 'demo' AND timestamp > NOW() - INTERVAL '30' DAY GROUP BY kanal, kampanya
 
 const MANDRILL_URL = 'https://mandrillapp.com/api/1.0/messages/send';
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
