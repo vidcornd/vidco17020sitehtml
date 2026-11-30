@@ -606,7 +606,7 @@ a.vertical:hover { border-color: var(--orange); background: rgba(255,255,255,.07
   transform: rotate(-45deg);
 }
 
-/* Cookie consent: Kabul and Reddet share one style so neither is nudged */
+/* Cookie consent: Kabul is the accent colour, Reddet stays a same-size filled button */
 .cc-banner {
   position: fixed;
   left: 20px;
@@ -627,6 +627,9 @@ a.vertical:hover { border-color: var(--orange); background: rgba(255,255,255,.07
 .cc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .cc-btn { background: var(--plum); color: var(--white); }
 .cc-btn:hover { background: var(--plum-deep); color: var(--white); }
+/* Kabul öne çıkar ama Reddet de aynı boyutta, dolu ve okunaklı kalır: Kurul'un eşit görünürlük beklentisi */
+.cc-accept { background: var(--orange); }
+.cc-accept:hover { background: #e2621b; }
 .cc-link { border: 0; background: none; padding: 0 6px; font: inherit; font-size: 15px; font-weight: 500; color: var(--plum); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .cc-link:hover { color: var(--plum-deep); }
 @media (max-width: 760px) { .cc-shown .wa-float { display: none; } }
