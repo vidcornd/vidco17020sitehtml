@@ -762,7 +762,7 @@ a.vertical:hover { border-color: var(--orange); background: rgba(255,255,255,.07
   .demo-form .btn { justify-self: stretch; justify-content: center; }
   .cc-banner { left: 10px; bottom: 10px; width: calc(100% - 20px); padding: 18px 18px 16px; font-size: 14.5px; }
   .cc-banner .cc-btn { flex: 1 1 40%; justify-content: center; }
-  .cc-banner .cc-link { flex: 1 1 100%; padding: 6px 0 0; }
+  .cc-banner .cc-link { flex: 1 1 100%; padding: 6px 0 0; order: 3; } /* mobilde iki düğme yan yana, bağlantı altta */
   .cc-prefs .cc-actions .btn { flex: 1 1 100%; justify-content: center; }
   .legal h1 { font-size: 30px; }
   .legal-table, .legal-table tbody, .legal-table tr, .legal-table td { display: block; }

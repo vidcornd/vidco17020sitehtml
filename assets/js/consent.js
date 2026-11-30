@@ -136,8 +136,8 @@
           'Ayrıntılar <a href="' + POLICY + '">Çerez Politikası</a>\'nda.</p>' +
           '<div class="cc-actions">' +
             '<button class="btn btn-sm cc-btn" type="button" data-cc="reject">Tümünü Reddet</button>' +
-            '<button class="btn btn-sm cc-btn cc-accept" type="button" data-cc="accept">Tümünü Kabul Et</button>' +
             '<button class="cc-link" type="button" data-cc="prefs">Tercihleri Yönet</button>' +
+            '<button class="btn btn-sm cc-btn cc-accept" type="button" data-cc="accept">Tümünü Kabul Et</button>' +
           '</div>' +
         '</section>'
       );
