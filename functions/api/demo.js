@@ -1,11 +1,14 @@
-// Demo request form -> e-mail via Mandrill (Mailchimp Transactional).
+// Demo request form -> e-mail via vidco-web-mail-api (Amazon SES behind it, see YouTrack WEB-263).
 //
 // Cloudflare Pages > Settings > Variables and Secrets:
-//   MANDRILL_KEY      (secret, required)  Mandrill API key
-//   MAIL_FROM         (optional)          verified sender in Mandrill, default noreply@racih.com
-//   MAIL_TO           (optional)          recipients, comma separated, default info@vidco.com.tr
+//   MAIL_API_TOKEN    (secret, required)  this site's own vwm_ token; never in git or page source
+//   MAIL_API_URL      (optional)          API address, default below
+//   MAIL_FROM         (optional)          sender the API allows (...@racih.com), default noreply@racih.com
+//   MAIL_TO           (optional)          recipients, comma separated (max 10), default info@vidco.com.tr
 //   TURNSTILE_SECRET  (secret, optional)  enables Cloudflare Turnstile verification
 //   REPLY_TO          (optional)          reply address on the visitor confirmation, default info@vidco.com.tr
+//
+// The API has one daily limit of 1,000 recipients shared by all Vidco sites; every recipient counts.
 //
 // Cloudflare Pages > Settings > Bindings (optional):
 //   LEADS             Analytics Engine dataset (e.g. vidco17020_leads). When bound, every delivered
@@ -13,7 +16,7 @@
 //                     SELECT blob1 AS kanal, blob2 AS kampanya, SUM(_sample_interval) AS talep
 //                     FROM vidco17020_leads WHERE index1 = 'demo' AND timestamp > NOW() - INTERVAL '30' DAY GROUP BY kanal, kampanya
 
-const MANDRILL_URL = 'https://mandrillapp.com/api/1.0/messages/send';
+const MAIL_API_URL = 'https://rpzjid47l6oc6vuety2tanqb3a0haory.lambda-url.eu-central-1.on.aws/';
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const MIN_FILL_MS = 3000;
 const LIMITS = { name: 120, company: 160, email: 160, phone: 40, note: 2000 };
@@ -62,7 +65,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     if (!check.success) return json({ ok: false, error: 'captcha' }, 403);
   }
 
-  if (!env.MANDRILL_KEY) return json({ ok: false, error: 'not_configured' }, 500);
+  if (!env.MAIL_API_TOKEN) return json({ ok: false, error: 'not_configured' }, 500);
 
   const source = sourceOf(data.src);
   const when = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Istanbul' }).format(new Date());
@@ -83,47 +86,21 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const to = (env.MAIL_TO || 'info@vidco.com.tr')
     .split(',')
     .map((email) => email.trim())
-    .filter(Boolean)
-    .map((email) => ({ email, type: 'to' }));
+    .filter(Boolean);
 
-  let result;
-  try {
-    const res = await fetch(MANDRILL_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        key: env.MANDRILL_KEY,
-        message: {
-          subject: `Vidco 17020 Demo Talebi : ${f.company} - ${f.name}`,
-          from_email: env.MAIL_FROM || 'noreply@racih.com',
-          from_name: 'Vidco 17020 Web',
-          to,
-          // One shared message instead of a private copy per recipient, so the team can reply-all.
-          // Mandrill still counts every recipient toward the quota; a single group address avoids that.
-          preserve_recipients: true,
-          headers: { 'Reply-To': f.email },
-          text,
-          html,
-          tags: ['17020-demo'],
-          track_opens: false,
-          track_clicks: false,
-        },
-      }),
-    });
-    result = await res.json();
-  } catch (err) {
-    return json({ ok: false, error: 'mail_failed', detail: 'fetch: ' + String(err).slice(0, 120) }, 502);
-  }
-
-  // Mandrill returns one entry per recipient, or an error object
-  const sent = Array.isArray(result) && result.length && result.every((r) => ['sent', 'queued', 'scheduled'].includes(r.status));
-  if (!sent) {
-    console.log('mandrill error', JSON.stringify(result));
-    // Mandrill's reason codes (e.g. unsigned, Invalid_Key) hold no secrets and make failures diagnosable
-    const detail = Array.isArray(result)
-      ? result.map((r) => `${r.status}${r.reject_reason ? ':' + r.reject_reason : ''}`).join(',')
-      : `${result && result.name}: ${result && result.message}`.slice(0, 200);
-    return json({ ok: false, error: 'mail_failed', detail }, 502);
+  // One shared message to the whole team, so they can reply-all; replies go to the visitor
+  const sent = await sendMail(env, {
+    fromName: 'Vidco 17020 Web',
+    to,
+    replyTo: f.email,
+    subject: `Vidco 17020 Demo Talebi : ${f.company} - ${f.name}`,
+    text,
+    html,
+  });
+  if (!sent.ok) {
+    console.log('mail api error', sent.detail);
+    // The API's error codes (e.g. yetkisiz, gunluk_limit) hold no secrets and make failures diagnosable
+    return json({ ok: false, error: 'mail_failed', detail: sent.detail }, 502);
   }
 
   // Count delivered requests per channel; a missing binding or a write error never blocks the visitor
@@ -134,32 +111,43 @@ export async function onRequestPost({ request, env, waitUntil }) {
   }
 
   // Confirmation to the visitor; the team already has the request, so a failure here is only logged
-  const confirm = fetch(MANDRILL_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      key: env.MANDRILL_KEY,
-      message: {
-        subject: 'Vidco 17020 demo talebiniz bize ulaştı',
-        from_email: env.MAIL_FROM || 'noreply@racih.com',
-        from_name: 'Vidco Yazılım',
-        to: [{ email: f.email, name: f.name, type: 'to' }],
-        headers: { 'Reply-To': env.REPLY_TO || 'info@vidco.com.tr' },
-        text: confirmText(f),
-        html: confirmHtml(f),
-        tags: ['17020-demo-confirm'],
-        track_opens: false,
-        track_clicks: false,
-      },
-    }),
-  })
-    .then((r) => r.json())
-    .then((r) => { if (!Array.isArray(r) || !['sent', 'queued', 'scheduled'].includes(r[0] && r[0].status)) console.log('confirm mail', JSON.stringify(r)); })
-    .catch((err) => console.log('confirm mail', String(err)));
+  const confirm = sendMail(env, {
+    fromName: 'Vidco Yazılım',
+    to: [f.email],
+    replyTo: env.REPLY_TO || 'info@vidco.com.tr',
+    subject: 'Vidco 17020 demo talebiniz bize ulaştı',
+    text: confirmText(f),
+    html: confirmHtml(f),
+  }).then((r) => { if (!r.ok) console.log('confirm mail', r.detail); });
   if (waitUntil) waitUntil(confirm);
   else await confirm;
 
   return json({ ok: true });
+}
+
+// Sends one message through vidco-web-mail-api; never throws. Returns { ok } or { ok: false, detail }.
+// Several recipients share one message and see each other, so the team can reply-all.
+async function sendMail(env, { fromName, to, replyTo, subject, text, html }) {
+  try {
+    const res = await fetch(env.MAIL_API_URL || MAIL_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.MAIL_API_TOKEN.trim()}` },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || 'noreply@racih.com',
+        from_name: fromName,
+        to,
+        reply_to: replyTo,
+        subject: subject.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 200),
+        html,
+        text,
+      }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (res.status === 200 && body.ok) return { ok: true };
+    return { ok: false, detail: `${res.status} ${body.error || ''}: ${body.message || ''}`.slice(0, 200) };
+  } catch (err) {
+    return { ok: false, detail: 'fetch: ' + String(err).slice(0, 120) };
+  }
 }
 
 // Lead channel from the UTM tags and referrer host the page sends (see leadSource in site.js).
